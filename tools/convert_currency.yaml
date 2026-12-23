@@ -1,0 +1,68 @@
+identity:
+  name: convert_currency
+  author: lavrox
+  label:
+    en_US: Convert Currency
+description:
+  human:
+    en_US: Convert an amount from one currency to another, at the latest rate or at the rate of a past day.
+  llm: "Convert an amount of money from one currency to another at the latest exchange rate, or at the rate of a past day if date is given. Returns the converted result and the rate used."
+parameters:
+  - name: amount
+    type: number
+    required: true
+    form: llm
+    label:
+      en_US: Amount
+    human_description:
+      en_US: The amount to convert.
+    llm_description: "The amount of money to convert, as a number."
+  - name: from_currency
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: From currency
+    human_description:
+      en_US: The currency of the amount, as a 3-letter code such as USD.
+    llm_description: "Three-letter code of the currency the amount is in, for example USD."
+  - name: to_currency
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: To currency
+    human_description:
+      en_US: The currency to convert into, as a 3-letter code such as EUR.
+    llm_description: "Three-letter code of the currency to convert into, for example EUR."
+  - name: date
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Date
+    human_description:
+      en_US: A past day as YYYY-MM-DD to convert at that day's rate. Leave empty for the latest rate.
+    llm_description: "A past day as YYYY-MM-DD to convert at that day's rate. Leave empty for the latest rate."
+output_schema:
+  type: object
+  properties:
+    from:
+      type: string
+    to:
+      type: string
+    amount:
+      type: number
+    rate:
+      type: number
+    result:
+      type: number
+    as_of:
+      type: string
+      description: A timestamp at 00:00 UTC for the requested day, or for the newest day with both rates when no date is given.
+    fallback_dates:
+      type: object
+      description: When a currency has no rate on as_of, the earlier day its rate is from, under from or to.
+extra:
+  python:
+    source: tools/convert_currency.py

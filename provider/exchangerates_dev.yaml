@@ -1,0 +1,30 @@
+identity:
+  author: lavrox
+  name: exchangerates-dev
+  label:
+    en_US: exchangerates.dev
+  description:
+    en_US: Currency exchange rates from exchangerates.dev - latest and historical rates, conversion and the list of currencies.
+  icon: icon.png
+  tags:
+    - finance
+    - utilities
+credentials_for_provider:
+  api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: exchangerates.dev API key
+    placeholder:
+      en_US: Enter your exchangerates.dev API key
+    help:
+      en_US: Create a free API key at exchangerates.dev. Saving makes one rate lookup to check the key.
+    url: https://exchangerates.dev
+tools:
+  - tools/get_latest_rates.yaml
+  - tools/get_historical_rates.yaml
+  - tools/convert_currency.yaml
+  - tools/list_currencies.yaml
+extra:
+  python:
+    source: provider/exchangerates_dev.py

@@ -1,0 +1,45 @@
+identity:
+  name: get_latest_rates
+  author: lavrox
+  label:
+    en_US: Get Latest Rates
+description:
+  human:
+    en_US: Get the latest exchange rates of a base currency, for the currencies you list or for all of them.
+  llm: "Get the latest exchange rates of a base currency: how many units of each currency one unit of the base currency buys. Pass symbols for the currencies you need; without symbols the reply lists every active currency (about 160), which is long."
+parameters:
+  - name: base_currency
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Base currency
+    human_description:
+      en_US: The currency the rates are quoted against, as a 3-letter code such as USD.
+    llm_description: "Three-letter code of the base currency, for example USD."
+  - name: symbols
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Currencies
+    human_description:
+      en_US: Comma-separated codes to return, such as EUR,GBP,JPY. Leave empty for all active currencies.
+    llm_description: "Comma-separated three-letter codes of the currencies to return, for example EUR,GBP,JPY. Leave empty only if every currency is needed."
+output_schema:
+  type: object
+  properties:
+    base:
+      type: string
+    as_of:
+      type: string
+      description: A timestamp at 00:00 UTC for the newest day in the reply, not a time of day.
+    rates:
+      type: object
+      description: Currency code to rate.
+    fallback_dates:
+      type: object
+      description: Currencies whose rate is from an earlier day than as_of, with that day.
+extra:
+  python:
+    source: tools/get_latest_rates.py

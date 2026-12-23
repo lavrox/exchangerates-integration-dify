@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy exchangerates_api.py provider tools
+      - run: pytest -q
+      - name: No API key in the repo
+        run: "! git grep -n -i -E '(api[_-]?key|password)[\"'\"'\"' :=]+[a-z0-9_]{40,}' -- . ':!.github'"
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the Dify plugin CLI
+        run: |
+          curl -fsSL -o dify "https://github.com/langgenius/dify-plugin-daemon/releases/download/0.6.20/dify-plugin-linux-amd64"
+          chmod +x dify
+      - run: ./dify plugin package . -o exchangerates-dev.difypkg
+      - uses: actions/checkout@v4
+        with:
+          repository: langgenius/dify-marketplace-toolkit
+          ref: 83ee707c1dde758678f94a311f15b42d74f8c402
+          path: toolkit
+      - run: python3 toolkit/validator/validate-difypkg.py exchangerates-dev.difypkg --output-dir validation-report
+      - if: always()
+        run: cat validation-report/summary.md

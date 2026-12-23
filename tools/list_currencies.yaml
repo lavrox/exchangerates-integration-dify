@@ -1,0 +1,43 @@
+identity:
+  name: list_currencies
+  author: lavrox
+  label:
+    en_US: List Currencies
+description:
+  human:
+    en_US: List the currencies exchangerates.dev knows, with their names and the dates their history covers.
+  llm: "List the currency codes exchangerates.dev supports, with name, type, status (active or retired) and the dates their rate history covers. Retired codes (for example DEM) have history but no latest rate. The full list is long (about 220 currencies): prefer status active or retired when you need only one kind."
+parameters:
+  - name: status
+    type: select
+    required: false
+    default: all
+    form: llm
+    label:
+      en_US: Status
+    human_description:
+      en_US: Which currencies to list.
+    llm_description: "Which currencies to list: all, active (has a latest rate) or retired (history only)."
+    options:
+      - value: all
+        label:
+          en_US: All
+      - value: active
+        label:
+          en_US: Active
+      - value: retired
+        label:
+          en_US: Retired
+output_schema:
+  type: object
+  properties:
+    count:
+      type: number
+    currencies:
+      type: array
+      description: One item per currency, with code, name, type, status and the dates of its history.
+      items:
+        type: object
+extra:
+  python:
+    source: tools/list_currencies.py

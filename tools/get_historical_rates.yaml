@@ -1,0 +1,56 @@
+identity:
+  name: get_historical_rates
+  author: lavrox
+  label:
+    en_US: Get Historical Rates
+description:
+  human:
+    en_US: Get the exchange rates of a base currency on a past day.
+  llm: "Get the exchange rates of a base currency on a past day (YYYY-MM-DD), from 1980 for many currencies. If a currency has no rate that day (a weekend, for example) its rate is from an earlier day, listed in fallback_dates."
+parameters:
+  - name: base_currency
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Base currency
+    human_description:
+      en_US: The currency the rates are quoted against, as a 3-letter code such as USD.
+    llm_description: "Three-letter code of the base currency, for example USD."
+  - name: date
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Date
+    human_description:
+      en_US: The day as YYYY-MM-DD, for example 2026-12-18.
+    llm_description: "The past day as YYYY-MM-DD, for example 2026-12-18. Must not be in the future."
+  - name: symbols
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Currencies
+    human_description:
+      en_US: Comma-separated codes to return, such as EUR,GBP. Leave empty for all currencies that had a rate that day.
+    llm_description: "Comma-separated three-letter codes of the currencies to return, for example EUR,GBP. Leave empty only if every currency is needed."
+output_schema:
+  type: object
+  properties:
+    base:
+      type: string
+    requested_date:
+      type: string
+    as_of:
+      type: string
+      description: A timestamp at 00:00 UTC for the requested day.
+    rates:
+      type: object
+      description: Currency code to rate.
+    fallback_dates:
+      type: object
+      description: Currencies whose rate is from an earlier day than the requested one, with that day.
+extra:
+  python:
+    source: tools/get_historical_rates.py
