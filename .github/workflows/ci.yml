@@ -27,16 +27,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Get the Dify plugin CLI
+      - name: Get the Dify plugin CLI (kept outside the repo, or it is packed too)
         run: |
-          curl -fsSL -o dify "https://github.com/langgenius/dify-plugin-daemon/releases/download/0.6.20/dify-plugin-linux-amd64"
-          chmod +x dify
-      - run: ./dify plugin package . -o exchangerates-dev.difypkg
+          curl -fsSL -o "$RUNNER_TEMP/dify" "https://github.com/langgenius/dify-plugin-daemon/releases/download/0.6.20/dify-plugin-linux-amd64"
+          chmod +x "$RUNNER_TEMP/dify"
+      - run: |
+          "$RUNNER_TEMP/dify" plugin package . -o "$RUNNER_TEMP/exchangerates-dev.difypkg"
       - uses: actions/checkout@v4
         with:
           repository: langgenius/dify-marketplace-toolkit
           ref: 83ee707c1dde758678f94a311f15b42d74f8c402
           path: toolkit
-      - run: python3 toolkit/validator/validate-difypkg.py exchangerates-dev.difypkg --output-dir validation-report
+      - run: python3 toolkit/validator/validate-difypkg.py "$RUNNER_TEMP/exchangerates-dev.difypkg" --output-dir validation-report
       - if: always()
         run: cat validation-report/summary.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exchangerates-dev.difypkg
+          path: ${{ runner.temp }}/exchangerates-dev.difypkg
