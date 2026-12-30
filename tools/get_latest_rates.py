@@ -4,7 +4,7 @@ from typing import Any
 from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
 
-from exchangerates_api import code, fetch, symbols_text
+from exchangerates_api import DECIMAL_PLACES, code, fetch, symbols_text
 from tools._common import api_key, need, reply
 
 
@@ -12,7 +12,9 @@ class GetLatestRatesTool(Tool):
     def _invoke(self, tool_parameters: dict[str, Any]) -> Generator[ToolInvokeMessage, None, None]:
         base = code(need(tool_parameters, "base_currency", "Base currency"))
         data = fetch(
-            f"/v1/rates/latest/{base}", {"symbols": symbols_text(tool_parameters.get("symbols"))}, api_key(self)
+            f"/v1/rates/latest/{base}",
+            {"symbols": symbols_text(tool_parameters.get("symbols")), "decimal_places": DECIMAL_PLACES},
+            api_key(self),
         )
         rates = data.get("rates", {})
         result = {
