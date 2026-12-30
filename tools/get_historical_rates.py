@@ -4,7 +4,7 @@ from typing import Any
 from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
 
-from exchangerates_api import code, fetch, seg, symbols_text
+from exchangerates_api import DECIMAL_PLACES, code, fetch, seg, symbols_text
 from tools._common import api_key, need, reply
 
 
@@ -14,7 +14,7 @@ class GetHistoricalRatesTool(Tool):
         day = need(tool_parameters, "date", "Date")
         data = fetch(
             f"/v1/rates/historical/{base}/{seg(day)}",
-            {"symbols": symbols_text(tool_parameters.get("symbols"))},
+            {"symbols": symbols_text(tool_parameters.get("symbols")), "decimal_places": DECIMAL_PLACES},
             api_key(self),
         )
         rates = data.get("rates", {})

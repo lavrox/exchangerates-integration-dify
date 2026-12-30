@@ -33,7 +33,7 @@ def test_latest(calls):
     log, reply = calls
     reply["data"] = {"base": "USD", "as_of": "2026-12-23T00:00:00Z", "rates": {"EUR": 0.93, "GBP": 0.79}}
     data, text = run(make_tool(GetLatestRatesTool), {"base_currency": " usd ", "symbols": "eur, gbp"})
-    assert log == [("/v1/rates/latest/USD", {"symbols": "EUR,GBP"}, KEY)]
+    assert log == [("/v1/rates/latest/USD", {"symbols": "EUR,GBP", "decimal_places": 12}, KEY)]
     assert data["rates"] == {"EUR": 0.93, "GBP": 0.79} and data["fallback_dates"] == {}
     assert "1 USD buys: EUR 0.93, GBP 0.79" in text
 
@@ -42,7 +42,7 @@ def test_latest_without_symbols_and_many_rates(calls):
     log, reply = calls
     reply["data"] = {"base": "USD", "as_of": "x", "rates": {f"C{i:02d}": 1 for i in range(20)}}
     _, text = run(make_tool(GetLatestRatesTool), {"base_currency": "USD"})
-    assert log[0][1] == {"symbols": None} and "and 12 more" in text
+    assert log[0][1] == {"symbols": None, "decimal_places": 12} and "and 12 more" in text
 
 
 def test_latest_needs_base(calls):
@@ -62,7 +62,7 @@ def test_historical_weekend_fallback_is_reported(calls):
     data, text = run(
         make_tool(GetHistoricalRatesTool), {"base_currency": "usd", "date": "2026-12-20", "symbols": "eur"}
     )
-    assert log[0][0] == "/v1/rates/historical/USD/2026-12-20"
+    assert log[0][0] == "/v1/rates/historical/USD/2026-12-20" and log[0][1]["decimal_places"] == 12
     assert data["fallback_dates"] == {"EUR": "2026-12-19"} and "earlier day" in text
 
 
@@ -86,7 +86,7 @@ def test_convert_latest(calls):
         "as_of": "2026-12-23T00:00:00Z",
     }
     data, text = run(make_tool(ConvertCurrencyTool), {"amount": 250, "from_currency": "eur", "to_currency": "jpy"})
-    assert log == [("/v1/convert/EUR/JPY/250", {"date": None}, KEY)]
+    assert log == [("/v1/convert/EUR/JPY/250", {"date": None, "decimal_places": 12}, KEY)]
     assert data["result"] == 41300.0 and "250 EUR = 41300.0 JPY at the latest rate" in text
 
 
@@ -105,7 +105,7 @@ def test_convert_with_date_and_big_amount(calls):
         make_tool(ConvertCurrencyTool),
         {"amount": 1e9, "from_currency": "USD", "to_currency": "EUR", "date": "2026-12-20"},
     )
-    assert log[0][0] == "/v1/convert/USD/EUR/1000000000" and log[0][1] == {"date": "2026-12-20"}
+    assert log[0][0] == "/v1/convert/USD/EUR/1000000000" and log[0][1] == {"date": "2026-12-20", "decimal_places": 12}
     assert data["fallback_dates"] == {"from": "2026-12-19"} and "on 2026-12-20" in text
 
 

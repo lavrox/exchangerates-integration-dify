@@ -4,7 +4,7 @@ from typing import Any
 from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
 
-from exchangerates_api import amount_text, code, fetch, seg
+from exchangerates_api import DECIMAL_PLACES, amount_text, code, fetch, seg
 from tools._common import api_key, need, reply
 
 
@@ -14,7 +14,11 @@ class ConvertCurrencyTool(Tool):
         target = code(need(tool_parameters, "to_currency", "To currency"))
         amount = amount_text(need(tool_parameters, "amount", "Amount"))
         day = str(tool_parameters.get("date") or "").strip()
-        data = fetch(f"/v1/convert/{source}/{target}/{seg(amount)}", {"date": day or None}, api_key(self))
+        data = fetch(
+            f"/v1/convert/{source}/{target}/{seg(amount)}",
+            {"date": day or None, "decimal_places": DECIMAL_PLACES},
+            api_key(self),
+        )
         result = {
             "from": data.get("from", source),
             "to": data.get("to", target),

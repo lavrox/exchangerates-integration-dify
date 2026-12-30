@@ -11,6 +11,9 @@ import requests
 
 BASE_URL = "https://api.exchangerates.dev"
 TIMEOUT_SECONDS = 20
+# The API rounds to 6 places unless asked for more, which leaves the rate of a low-value base currency
+# (0.000035 for VND to EUR) with one or two significant digits.
+DECIMAL_PLACES = 12
 _RETRIES = 2  # for 5xx and network errors: waits of 1 s and 2 s
 
 
