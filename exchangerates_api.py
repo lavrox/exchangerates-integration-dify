@@ -11,8 +11,8 @@ import requests
 
 BASE_URL = "https://api.exchangerates.dev"
 TIMEOUT_SECONDS = 20
-# The API rounds to 6 places unless asked for more, which leaves the rate of a low-value base currency
-# (0.000035 for VND to EUR) with one or two significant digits.
+# The API's default is 6 places, or 6 significant digits for a rate below 0.001. 12 places keeps more of a
+# small rate, such as JPY to KWD (0.001920 by default, 0.001919679856 with 12).
 DECIMAL_PLACES = 12
 _RETRIES = 2  # for 5xx and network errors: waits of 1 s and 2 s
 
