@@ -18,8 +18,9 @@ Every tool returns a JSON object (use it in later nodes) and a one-line text.
 ## Set up
 
 1. Create a free API key at [exchangerates.dev](https://exchangerates.dev).
-2. In Dify, open **Plugins**, install **exchangerates.dev**, then open **Authorize** and paste the key. Saving makes one rate lookup to check the key.
-3. Add a tool node, or give the tools to an agent.
+2. In Dify, open **Plugins** and look for **exchangerates.dev** in the Marketplace. If you can't find it, Dify hasn't listed it yet.
+3. Install it, then open **Authorize** and paste the key. Saving makes one rate lookup to check the key.
+4. Add a tool node, or give the tools to an agent.
 
 The key is sent in the `X-API-Key` header, never in a URL.
 
